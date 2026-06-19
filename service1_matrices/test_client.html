@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Tests Service 1 — Matrices</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 40px auto; padding: 20px; }
+        h1 { color: #333; }
+        h2 { color: #555; margin-top: 30px; }
+        button { background: #4CAF50; color: white; padding: 10px 20px; border: none; cursor: pointer; border-radius: 5px; margin: 5px; }
+        button:hover { background: #45a049; }
+        .result { background: #f4f4f4; padding: 15px; margin-top: 10px; border-radius: 5px; white-space: pre-wrap; font-family: monospace; }
+        .ok { border-left: 4px solid green; }
+        .erreur { border-left: 4px solid red; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Tests Service 1 — Calculs Matriciels</h1>
+    <p>Le service Flask doit tourner sur <code>http://localhost:5001</code></p>
+
+    <!-- TEST ADDITION -->
+    <h2>✅ Test 1 — Addition</h2>
+    <p>A = [[1,2],[3,4]] + B = [[5,6],[7,8]]</p>
+    <button onclick="testAddition()">Tester l'addition</button>
+    <div id="res-add" class="result">En attente...</div>
+
+    <!-- TEST MULTIPLICATION -->
+    <h2>✅ Test 2 — Multiplication</h2>
+    <p>A = [[1,2],[3,4]] × B = [[5,6],[7,8]]</p>
+    <button onclick="testMultiplication()">Tester la multiplication</button>
+    <div id="res-multiply" class="result">En attente...</div>
+
+    <!-- TEST TRANSPOSITION -->
+    <h2>✅ Test 3 — Transposition</h2>
+    <p>A = [[1,2,3],[4,5,6]]</p>
+    <button onclick="testTranspose()">Tester la transposition</button>
+    <div id="res-transpose" class="result">En attente...</div>
+
+    <!-- TEST DÉTERMINANT -->
+    <h2>✅ Test 4 — Déterminant</h2>
+    <p>A = [[1,2],[3,4]]</p>
+    <button onclick="testDeterminant()">Tester le déterminant</button>
+    <div id="res-det" class="result">En attente...</div>
+
+    <!-- TEST INVERSE -->
+    <h2>✅ Test 5 — Inverse</h2>
+    <p>A = [[1,2],[3,4]]</p>
+    <button onclick="testInverse()">Tester l'inverse</button>
+    <div id="res-inv" class="result">En attente...</div>
+
+    <!-- TEST ERREUR -->
+    <h2>❌ Test 6 — Erreur (matrice singulière)</h2>
+    <p>A = [[1,2],[2,4]] — déterminant = 0, non inversible</p>
+    <button onclick="testErreur()">Tester l'erreur</button>
+    <div id="res-err" class="result">En attente...</div>
+
+    <script>
+        const BASE = 'http://localhost:5001';
+
+        async function appel(route, body, divId) {
+            const div = document.getElementById(divId);
+            try {
+                const res = await fetch(BASE + route, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+                const data = await res.json();
+                div.textContent = JSON.stringify(data, null, 2);
+                div.className = 'result ' + (res.ok ? 'ok' : 'erreur');
+            } catch (e) {
+                div.textContent = '❌ Erreur : ' + e.message + '\n(Le service Flask est-il démarré ?)';
+                div.className = 'result erreur';
+            }
+        }
+
+        function testAddition() {
+            appel('/matrices/add', { A: [[1,2],[3,4]], B: [[5,6],[7,8]] }, 'res-add');
+        }
+        function testMultiplication() {
+            appel('/matrices/multiply', { A: [[1,2],[3,4]], B: [[5,6],[7,8]] }, 'res-multiply');
+        }
+        function testTranspose() {
+            appel('/matrices/transpose', { A: [[1,2,3],[4,5,6]] }, 'res-transpose');
+        }
+        function testDeterminant() {
+            appel('/matrices/determinant', { A: [[1,2],[3,4]] }, 'res-det');
+        }
+        function testInverse() {
+            appel('/matrices/inverse', { A: [[1,2],[3,4]] }, 'res-inv');
+        }
+        function testErreur() {
+            appel('/matrices/inverse', { A: [[1,2],[2,4]] }, 'res-err');
+        }
+    </script>
+</body>
+</html>
