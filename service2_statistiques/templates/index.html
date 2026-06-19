@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Test Unitaire - Service 2 Statistiques</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 30px; background-color: #f4f6f9; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        h1 { color: #333; }
+        .section { margin-bottom: 20px; padding: 15px; border: 1px solid #ddd; border-radius: 4px; }
+        button { background-color: #007bff; color: white; border: none; padding: 10px 15px; cursor: pointer; border-radius: 4px; font-weight: bold; }
+        button:hover { background-color: #0056b3; }
+        pre { background: #272822; color: #f8f8f2; padding: 15px; border-radius: 4px; overflow-x: auto; font-family: 'Courier New', Courier, monospace; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Interface de Test Unitaire - Service 2</h1>
+        
+        <div class="section">
+            <h3>1. Description Statistique (/stats/describe)</h3>
+            <p>Données envoyées : <code>[10, 12, 23, 23, 16, 23, 21, 16]</code></p>
+            <button onclick="runTest('/stats/describe', {data: [10, 12, 23, 23, 16, 23, 21, 16]})">Lancer le Test 1</button>
+        </div>
+
+        <div class="section">
+            <h3>2. Corrélation de Pearson (/stats/correlation)</h3>
+            <p>X : <code>[1, 2, 3, 4, 5]</code> | Y : <code>[2, 4, 5, 4, 5]</code></p>
+            <button onclick="runTest('/stats/correlation', {x: [1,2,3,4,5], y: [2,4,5,4,5]})">Lancer le Test 2</button>
+        </div>
+
+        <div class="section">
+            <h3>3. Test de Normalité - Shapiro-Wilk (/stats/test_normalite)</h3>
+            <p>Données envoyées : <code>[1, 2, 3, 4, 5]</code></p>
+            <button onclick="runTest('/stats/test_normalite', {data: [1,2,3,4,5]})">Lancer le Test 3</button>
+        </div>
+
+        <div class="section">
+            <h3>4. Test t de Student (/stats/test_student)</h3>
+            <p>Groupe 1 : <code>[12, 14, 15, 12, 13]</code> | Groupe 2 : <code>[18, 20, 19, 21, 17]</code></p>
+            <button onclick="runTest('/stats/test_student', {groupe1: [12,14,15,12,13], groupe2: [18,20,19,21,17]})">Lancer le Test 4</button>
+        </div>
+
+        <div class="section">
+            <h3>Résultat de la Requête API (Zone de réponse) :</h3>
+            <pre id="output">Cliquez sur un bouton ci-dessus pour envoyer la requête POST à l'API Flask...</pre>
+        </div>
+    </div>
+
+    <script>
+        async function runTest(endpoint, bodyData) {
+            const outputElement = document.getElementById('output');
+            outputElement.textContent = "Appel de l'API en cours...";
+            try {
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(bodyData)
+                });
+                const data = await response.json();
+                outputElement.textContent = JSON.stringify(data, null, 4);
+            } catch (error) {
+                outputElement.textContent = "Erreur de connexion à l'API Flask : " + error;
+            }
+        }
+    </script>
+</body>
+</html>

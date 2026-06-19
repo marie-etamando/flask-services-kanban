@@ -1,8 +1,9 @@
- from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify
 import numpy as np
 from scipy import stats
 
-app = Flask(__name__)
+import os
+app = Flask(__name__, template_folder='templates')
 
 def validate_data(data, key='data'):
     """Valide et retourne une liste de nombres."""
@@ -104,6 +105,11 @@ def test_student():
         })
     except (ValueError, TypeError) as e:
         return jsonify({'erreur': str(e)}), 400
+    
+@app.route('/')
+def home():
+    from flask import render_template
+    return render_template('index.html')    
 
 if __name__ == '__main__':
     app.run(debug=True, port=5002)
